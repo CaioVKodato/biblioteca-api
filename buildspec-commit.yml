@@ -1,0 +1,37 @@
+# ETAPA 1 - COMMIT: compilação + testes de unidade + testes de integração
+version: 0.2
+
+env:
+  variables:
+    DATABASE_PATH: ":memory:"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install --upgrade pip
+      - pip install -r requirements-dev.txt
+
+  pre_build:
+    commands:
+      - echo "== Compilação (build) da aplicação =="
+      - python -m compileall -q app wsgi.py
+      - python -c "from app import create_app; create_app(); print('Aplicação inicializada com sucesso')"
+
+  build:
+    commands:
+      - echo "== Testes de unidade =="
+      - python -m pytest tests/unit --junitxml=reports/unit.xml
+      - echo "== Testes de integração =="
+      - python -m pytest tests/integration --junitxml=reports/integration.xml
+
+reports:
+  testes-commit:
+    files:
+      - "reports/*.xml"
+    file-format: JUNITXML
+
+artifacts:
+  files:
+    - "**/*"

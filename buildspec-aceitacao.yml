@@ -1,0 +1,43 @@
+# ETAPA 2 - TESTE DE ACEITAÇÃO: sobe a aplicação real (gunicorn) e executa
+# os cenários de aceitação via HTTP, como um usuário faria.
+version: 0.2
+
+env:
+  variables:
+    DATABASE_PATH: /tmp/aceitacao.db
+    BASE_URL: http://localhost:5000
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install --upgrade pip
+      - pip install -r requirements-dev.txt
+
+  pre_build:
+    commands:
+      - echo "== Subindo a aplicação =="
+      - nohup gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 4 wsgi:app > gunicorn.log 2>&1 &
+      - |
+        for i in $(seq 1 30); do
+          if curl -sf "$BASE_URL/health"; then echo " aplicação no ar"; break; fi
+          sleep 1
+        done
+      - curl -sf "$BASE_URL/health"
+
+  build:
+    commands:
+      - echo "== Testes de aceitação =="
+      - python -m pytest tests/acceptance --junitxml=reports/acceptance.xml
+
+  post_build:
+    commands:
+      - echo "== Log do servidor =="
+      - cat gunicorn.log
+
+reports:
+  testes-aceitacao:
+    files:
+      - "reports/*.xml"
+    file-format: JUNITXML
