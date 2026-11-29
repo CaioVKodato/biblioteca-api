@@ -1,6 +1,9 @@
 # Imagem base do Docker Hub espelhada no ECR Public (evita limite de pulls do Docker Hub no CodeBuild)
 FROM public.ecr.aws/docker/library/python:3.12-slim
 
+LABEL org.opencontainers.image.source="https://github.com/CaioVKodato/biblioteca-api" \
+      org.opencontainers.image.description="API REST de Biblioteca - TP1 Gerência de Configuração"
+
 ARG APP_VERSION=dev
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
