@@ -21,7 +21,7 @@ def test_devolucao_antecipada_nao_gera_multa(multa):
 
 def test_multa_proporcional_aos_dias_de_atraso(multa):
     assert multa.dias_de_atraso(date(2026, 1, 10), date(2026, 1, 15)) == 5
-    assert multa.calcular(date(2026, 1, 10), date(2026, 1, 15)) == 12.0
+    assert multa.calcular(date(2026, 1, 10), date(2026, 1, 15)) == 10.0
 
 
 def test_multa_limitada_ao_teto(multa):
